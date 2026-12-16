@@ -111,14 +111,42 @@ export function client(boot) {
 				headers: { "Content-Type": "application/json", "X-Siri-Token": boot.token },
 				body: JSON.stringify(body || {}),
 			});
-			const data = await response.json().catch(() => ({ ok: false, error: "返回的内容看不懂。" }));
+			const ct = response.headers?.get?.("content-type") || "";
+			const info = "[" + tool + "] HTTP " + response.status + (ct ? " (" + ct + ")" : "");
+			let raw = "";
+			let data = null;
+			let parseFailed = false;
+			if (typeof response.text === "function") {
+				raw = await response.text().catch(() => "");
+				try {
+					data = JSON.parse(raw);
+				} catch {
+					parseFailed = true;
+				}
+			} else {
+				try {
+					data = await response.json();
+				} catch {
+					parseFailed = true;
+				}
+			}
+			if (parseFailed) {
+				if (response.status === 401) {
+					expire();
+					return { ok: false, error: "链接已过期。" };
+				}
+				return { ok: false, error: "返回的内容看不懂。\n" + info + "\n" + (raw.slice(0, 300) || "(空响应体)") };
+			}
 			if (response.status === 401) {
 				expire();
-				return { ok: false, error: data.error || "链接已过期。" };
+				return { ok: false, error: data?.error || "链接已过期。" };
+			}
+			if (!data || typeof data !== "object" || (!data.ok && !data.error)) {
+				return { ok: false, error: info + "\n" + ((raw || JSON.stringify(data) || "").slice(0, 300) || "(空响应体)") };
 			}
 			return data;
-		} catch {
-			return { ok: false, error: "连不上 " + tool + "。请确认 " + tool + " 正在运行。" };
+		} catch (err) {
+			return { ok: false, error: "连不上 " + tool + "。请确认 " + tool + " 正在运行。\n" + (err?.message || String(err)) };
 		}
 	};
 

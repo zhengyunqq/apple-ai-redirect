@@ -2,6 +2,7 @@ name: 'Siri 大模型'
 desc: '把 Siri 的通用问答和画图改成用你自己的大模型，写作工具和视觉智能也一并接管，每一项都能单独开关。支持 Grok / Claude / GPT / Gemini / DeepSeek 和 OpenAI 兼容中转，设置面板里还能添加自己的服务商。密钥和模型名可以在覆写参数里填，也可以在设置面板里改：iOS 设置 > 千问 > 反馈与申诉。状态看首页的磁贴。'
 author: 'baby'
 homepage: 'https://github.com/githubdulong/Script/tree/master/BabyBackup/siri-llm'
+icon: 'https://raw.githubusercontent.com/githubdulong/Script/master/BabyBackup/icons/siri-llm.png'
 category: 'AI'
 date: '2026-12-16'
 version: '1.6.2'
@@ -212,17 +213,17 @@ tiles:
 
 script-providers:
   SiriLLM.request:
-    url: SiriLLM.request.js
+    url: https://raw.githubusercontent.com/zhengyunqq/apple-ai-redirect/589c1097740e427d1b115d72e672c15c7233e233/dist/SiriLLM.request.js
     interval: 86400
   SiriLLM.account:
-    url: SiriLLM.account.js
+    url: https://raw.githubusercontent.com/zhengyunqq/apple-ai-redirect/589c1097740e427d1b115d72e672c15c7233e233/dist/SiriLLM.account.js
     interval: 86400
   SiriLLM.image:
-    url: SiriLLM.image.js
+    url: https://raw.githubusercontent.com/zhengyunqq/apple-ai-redirect/589c1097740e427d1b115d72e672c15c7233e233/dist/SiriLLM.image.js
     interval: 86400
   SiriLLM.web:
-    url: SiriLLM.web.js
+    url: https://raw.githubusercontent.com/zhengyunqq/apple-ai-redirect/589c1097740e427d1b115d72e672c15c7233e233/dist/SiriLLM.web.js
     interval: 86400
   SiriLLM.panel:
-    url: SiriLLM.panel.js
+    url: https://raw.githubusercontent.com/zhengyunqq/apple-ai-redirect/589c1097740e427d1b115d72e672c15c7233e233/dist/SiriLLM.panel.js
     interval: 86400

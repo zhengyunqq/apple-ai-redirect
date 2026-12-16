@@ -112,7 +112,11 @@ export function client(boot) {
 				body: JSON.stringify(body || {}),
 			});
 			const ct = response.headers?.get?.("content-type") || "";
-			const info = "[" + tool + "] HTTP " + response.status + (ct ? " (" + ct + ")" : "");
+			const cl = response.headers?.get?.("content-length") || "";
+			const siriLen = response.headers?.get?.("x-siri-len") || "";
+			const siriKeys = response.headers?.get?.("x-siri-keys") || "";
+			const meta = [cl && "cl=" + cl, siriLen && "len=" + siriLen, siriKeys && "keys=" + siriKeys].filter(Boolean).join(" ");
+			const info = "[" + tool + "] HTTP " + response.status + (ct ? " (" + ct + ")" : "") + (meta ? " | " + meta : "");
 			let raw = "";
 			let data = null;
 			let parseFailed = false;

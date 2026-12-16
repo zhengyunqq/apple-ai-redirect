@@ -69,7 +69,7 @@ export function complete(payload) {
 		const [backgroundColor, icon] = TILES[style] ?? TILES.info;
 		return done({ ...tile, backgroundColor, icon });
 	}
-	if ($app === "Shadowrocket" && payload.response) {
+	if ($app === "Shadowrocket" && payload && typeof payload === "object" && payload.response && typeof payload.response === "object") {
 		const headers = { ...payload.response.headers };
 		const hasLength = Object.keys(headers).some(key => key.toLowerCase() === "content-length");
 		if (!hasLength) {
@@ -77,7 +77,11 @@ export function complete(payload) {
 			if (typeof body === "string") headers["Content-Length"] = String(utf8ByteLength(body));
 			else if (ArrayBuffer.isView(body)) headers["Content-Length"] = String(body.byteLength);
 		}
-		return done({ ...payload, response: { ...payload.response, headers } });
+		// Shadowrocket http-request 读过 $request.body 后会用顶层 body/bodyBytes 覆盖 response.body，必须在顶层镜像一份
+		const mirrored = { ...payload, response: { ...payload.response, headers } };
+		if (payload.response.body !== undefined && mirrored.body === undefined) mirrored.body = payload.response.body;
+		if (payload.response.bodyBytes !== undefined && mirrored.bodyBytes === undefined) mirrored.bodyBytes = payload.response.bodyBytes;
+		return done(mirrored);
 	}
 	done(payload);
 }

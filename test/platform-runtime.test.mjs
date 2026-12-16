@@ -314,7 +314,11 @@ test("Shadowrocket：对话、账号名、模块参数、缺配置提示全部�
 	const argument = `Provider="relay"&RelayURL="${up.url}/v1"&RelayModel="m"&RelayKey="k"&EnableChat="1"&LogLevel="WARN"`;
 	const out = await run(rocket, "SiriLLM.request.js", { body: ask, argument });
 	assert.equal(out.response.status, 200);
+	assert.equal(out.body, out.response.body, "Shadowrocket 顶层镜像 body，防止 POST 请求体覆盖响应");
 	assert.equal(joinDeltas(parseFrames(out.response.body)).json.content, "来自 Shadowrocket 的回答");
+
+	const passThrough = await run(rocket, "SiriLLM.request.js", { body: JSON.stringify({ hello: 1 }), argument });
+	assert.equal(JSON.stringify(passThrough), "{}", "放行时保持空对象");
 
 	const missing = await run(rocket, "SiriLLM.request.js", { body: ask, argument: 'Provider="claude"&ClaudeKey=""' });
 	assert.equal(
@@ -343,6 +347,7 @@ test("Shadowrocket：设置面板保存与重置（Storage.removeItem 写空串�
 	assert.equal(Number(page.response.headers["Content-Length"]), Buffer.byteLength(page.response.body));
 
 	const apiRes = await run(rocket, "SiriLLM.web.js", { url: `${origin}${PANEL_PATH}api/state`, headers: { "x-siri-token": token, "sec-fetch-site": "same-origin" }, body: "{}" });
+	assert.equal(apiRes.body, apiRes.response.body, "POST API 响应也在顶层镜像 body");
 	assert.equal(Number(apiRes.response.headers["Content-Length"]), Buffer.byteLength(apiRes.response.body));
 	assert.equal(Number(apiRes.response.headers["X-Siri-Len"]), apiRes.response.body.length);
 

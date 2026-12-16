@@ -33,31 +33,11 @@ export function setLogLevel(level) {
 /** Surge 面板的 style 在 Stash 磁贴上对应的底色和图标 */
 const TILES = { good: ["#34C759", "checkmark.circle"], alert: ["#FF9F0A", "exclamationmark.triangle"], error: ["#FF453A", "xmark.circle"], info: ["#636366", "waveform"] };
 
-/** 纯 JS 计算字符串的 UTF-8 字节长度（不依赖 TextEncoder，兼容代理工具 JSC 环境） */
-function utf8ByteLength(text) {
-	let bytes = 0;
-	for (let i = 0; i < text.length; i++) {
-		const code = text.charCodeAt(i);
-		if (code < 0x80) bytes += 1;
-		else if (code < 0x800) bytes += 2;
-		else if (code >= 0xd800 && code <= 0xdbff && i + 1 < text.length) {
-			const next = text.charCodeAt(i + 1);
-			if (next >= 0xdc00 && next <= 0xdfff) {
-				bytes += 4;
-				i++;
-				continue;
-			}
-			bytes += 3;
-		} else bytes += 3;
-	}
-	return bytes;
-}
-
 /**
  * 结束脚本。util 的 done 每次都会打印带 emoji 的「执行结束」两行，
  * 这里先把日志关掉再调用它，结束信息由各脚本自己的日志负责。
  * 本地响应统一写成 { response }（Surge 的形状）；Quantumult X 要把它拆开，放行要自己转发；Stash 磁贴要底色和图标；
- * Shadowrocket 为本地模拟响应补上显式 Content-Length，避免 POST 请求长度干扰响应体边界。
+ * Shadowrocket http-request 读过 $request.body 后会用顶层 body/bodyBytes 覆盖 response.body，因此需要镜像一份到顶层。
  * @param {object} payload 交给 `$done` 的内容
  * @returns {Promise<void>|void} Quantumult X 放行时要等原服务器的响应
  */
@@ -70,15 +50,7 @@ export function complete(payload) {
 		return done({ ...tile, backgroundColor, icon });
 	}
 	if ($app === "Shadowrocket" && payload && typeof payload === "object" && payload.response && typeof payload.response === "object") {
-		const headers = { ...payload.response.headers };
-		const hasLength = Object.keys(headers).some(key => key.toLowerCase() === "content-length");
-		if (!hasLength) {
-			const body = payload.response.body;
-			if (typeof body === "string") headers["Content-Length"] = String(utf8ByteLength(body));
-			else if (ArrayBuffer.isView(body)) headers["Content-Length"] = String(body.byteLength);
-		}
-		// Shadowrocket http-request 读过 $request.body 后会用顶层 body/bodyBytes 覆盖 response.body，必须在顶层镜像一份
-		const mirrored = { ...payload, response: { ...payload.response, headers } };
+		const mirrored = { ...payload };
 		if (payload.response.body !== undefined && mirrored.body === undefined) mirrored.body = payload.response.body;
 		if (payload.response.bodyBytes !== undefined && mirrored.bodyBytes === undefined) mirrored.bodyBytes = payload.response.bodyBytes;
 		return done(mirrored);

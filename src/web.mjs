@@ -1,5 +1,4 @@
 import { ENTRY_PATH, OAUTH_HOST, PANEL_PATH } from "./constants.mjs";
-import { $app } from "./deps.mjs";
 import { complete, log, setLogLevel } from "./log.mjs";
 import { headerOf } from "./headers.mjs";
 import { loadArgs } from "./settings.mjs";
@@ -30,15 +29,7 @@ export function route(url) {
 
 const respond = (status, headers, body) => ({ response: { status, headers, body } });
 const html = (status, nonce, body, script = false) => respond(status, pageHeaders(nonce, { script }), body);
-const json = (status, data) => {
-	const text = JSON.stringify(data);
-	const headers = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
-	if ($app === "Shadowrocket") {
-		headers["X-Siri-Len"] = String(text.length);
-		headers["X-Siri-Keys"] = data && typeof data === "object" ? Object.keys(data).slice(0, 6).join(",") : "";
-	}
-	return respond(status, headers, text);
-};
+const json = (status, data) => respond(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" }, JSON.stringify(data));
 /** 每个页面响应用一个新的随机数（内容安全策略要用） */
 const newNonce = () => randomToken(16);
 

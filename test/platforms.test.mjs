@@ -301,7 +301,7 @@ test("Shadowrocket：保留模块参数与 4 条 http-request，去掉不支持�
 		const hook = surgeHook(name);
 		assert.ok(line.startsWith(`SiriLLM.${name} = type=http-request, pattern=${PATTERNS[name]}, `), `${name} 前缀`);
 		assert.equal(line.includes("requires-body=true"), hook.body, `${name} requires-body`);
-		assert.equal(/max-size=\d+/.test(line), false, `${name} Shadowrocket 不带 max-size`);
+		assert.equal(/max-size=\d+/.test(line), hook.body, `${name} max-size`);
 		assert.equal(line.includes("binary-body-mode=true"), hook.binary, `${name} binary-body-mode`);
 		assert.equal(Number(/timeout=(\d+)/.exec(line)[1]), hook.timeout, `${name} timeout`);
 		assert.ok(line.includes(`script-path=${BASE}/SiriLLM.${name}.js,`), `${name} script-path`);

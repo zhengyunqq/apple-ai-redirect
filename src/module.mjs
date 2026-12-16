@@ -42,7 +42,7 @@ function renderSgmodule({ version, date, scriptBase = "", shadowrocket = false }
 	const defaults = ARGUMENTS.map(({ name, value }) => `${name}:"${value}"`).join(",");
 	const descriptions = ARGUMENTS.map(({ name, desc }) => `${name}: ${desc.join("\\n")}`).join("\\n\\n");
 	const scripts = HOOKS.map(({ name, pattern, body, binary, timeout, logOnly }) => {
-		const bodyFlag = body ? (shadowrocket ? ["requires-body=true"] : ["requires-body=1", `max-size=${body}`]) : [];
+		const bodyFlag = body ? [shadowrocket ? "requires-body=true" : "requires-body=1", `max-size=${body}`] : [];
 		const binaryFlag = binary ? [shadowrocket ? "binary-body-mode=true" : "binary-body-mode=1"] : [];
 		const options = ["type=http-request", `pattern=${pattern}`, ...bodyFlag, ...binaryFlag, `timeout=${timeout}`, ...(shadowrocket ? [] : ["engine=webview"]), `script-path=${at(name)}`];
 		return `SiriLLM.${name} = ${options.join(", ")}, argument=${logOnly ? 'LogLevel="{{{LogLevel}}}"' : argument}`;

@@ -344,12 +344,10 @@ test("Shadowrocket：设置面板保存与重置（Storage.removeItem 写空串�
 	const token = new URL(entry.response.headers.Location).searchParams.get("t");
 	const page = await run(rocket, "SiriLLM.web.js", { url: `${origin}${PANEL_PATH}?t=${token}`, method: "GET" });
 	assert.ok(page.response.body.includes('"app":"Shadowrocket"'));
-	assert.equal(Number(page.response.headers["Content-Length"]), Buffer.byteLength(page.response.body));
+	assert.equal(page.body, page.response.body);
 
 	const apiRes = await run(rocket, "SiriLLM.web.js", { url: `${origin}${PANEL_PATH}api/state`, headers: { "x-siri-token": token, "sec-fetch-site": "same-origin" }, body: "{}" });
 	assert.equal(apiRes.body, apiRes.response.body, "POST API 响应也在顶层镜像 body");
-	assert.equal(Number(apiRes.response.headers["Content-Length"]), Buffer.byteLength(apiRes.response.body));
-	assert.equal(Number(apiRes.response.headers["X-Siri-Len"]), apiRes.response.body.length);
 
 	const state = await saveThenReset(rocket);
 	assert.equal(rocket.store.get("SiriLLMSettings"), "");
